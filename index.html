@@ -417,6 +417,7 @@ html.js.motore-ko #nomotore{display:block}
   <div class="card col19" id="outS19"></div>
   <div class="card col20" id="outS20"></div>
 </div>
+<div id="outDopo"></div>
 
 <div class="stage"><span class="stage-n">7</span><span class="stage-t">La guida</span><span class="stage-w">ESC 2019, Tab. 14, p. 701</span></div>
 <div class="card" id="outG"></div>
@@ -426,7 +427,8 @@ html.js.motore-ko #nomotore{display:block}
 <div class="card"><h3>Limiti per questo paziente</h3><ul class="lista" id="limiti"></ul></div>
 
 <div class="foot">
-  <strong>Fonti.</strong> Brugada J, Katritsis DG, Arbelo E, et al. 2019 ESC Guidelines for the management of patients with supraventricular tachycardia. <em>Eur Heart J</em> 2020;41:655–720, doi:10.1093/eurheartj/ehz467 — sport (§ 16, Tab. 13, p. 700), guida (§ 17, Tab. 14, pp. 700–701), preeccitazione asintomatica (p. 693). Pelliccia A, Sharma S, Gati S, et al. 2020 ESC Guidelines on sports cardiology and exercise in patients with cardiovascular disease. <em>Eur Heart J</em> 2021;42:17–96, doi:10.1093/eurheartj/ehaa605 — § 5.6.3 e Tab. 15 (p. 64), raccomandazioni su TSV e preeccitazione (p. 65), righe sul flutter (§ 5.6.2, p. 63). Le classi della ESC 2020 sono lette sull'immagine delle pagine e restano nel suo sistema; la Tab. 13 e la Tab. 14 della ESC 2019 non hanno classi. Ogni dato mostrato porta la pagina.<br><br>
+  <strong>Fonti.</strong> Brugada J, Katritsis DG, Arbelo E, et al. 2019 ESC Guidelines for the management of patients with supraventricular tachycardia. <em>Eur Heart J</em> 2020;41:655–720, doi:10.1093/eurheartj/ehz467 — sport (§ 16, Tab. 13, p. 700), guida (§ 17, Tab. 14, pp. 700–701), preeccitazione asintomatica (p. 693). Pelliccia A, Sharma S, Gati S, et al. 2020 ESC Guidelines on sports cardiology and exercise in patients with cardiovascular disease. <em>Eur Heart J</em> 2021;42:17–96, doi:10.1093/eurheartj/ehaa605 — § 5.6.3 e Tab. 15 (p. 64), raccomandazioni su TSV e preeccitazione (p. 65), righe sul flutter (§ 5.6.2, p. 63). Le classi della ESC 2020 sono lette sull'immagine delle pagine e restano nel suo sistema; la Tab. 13 e la Tab. 14 della ESC 2019 non hanno classi. Ogni dato mostrato porta la pagina.<br>
+  <strong>Dopo il 2019, documenti di consenso, solo nelle righe che li nominano e senza cambiare un esito.</strong> Lampert R, Chung EH, Ackerman MJ, et al. 2024 HRS expert consensus statement on arrhythmias in the athlete: evaluation, treatment, and return to play. <em>Heart Rhythm</em> 2024;21:e151–e252, doi:10.1016/j.hrthm.2024.05.018 — § 8 sul flutter (p. e219) e § 9 (pp. e221–e225). Heidbuchel H, Adami PE, Antz M, et al. Recommendations for participation in leisure-time physical activity and competitive sports in patients with arrhythmias and potentially arrhythmogenic conditions. Part 1: supraventricular arrhythmias (EAPC ed EHRA). <em>Eur J Prev Cardiol</em> 2021;28:1539–1551, doi:10.1177/2047487320925635 — pp. 1545–1549; i suoi simboli non sono classi ESC (Tab. 1, p. 1541).<br><br>
   Strumento personale di studio e consultazione: <strong>non sostituisce il giudizio clinico, né le norme che regolano l'idoneità sportiva e alla guida</strong>. Non salva i dati e non li invia in rete.
 </div>
 </div>
@@ -788,6 +790,83 @@ html.js.motore-ko #nomotore{display:block}
     return h;
   }
 
+  /* Dopo il 2019 (decisione del medico, 29/11/2026). Due documenti di consenso posteriori alla
+     ESC 2019, letti sul PDF: HRS 2024 (Lampert, Heart Rhythm 2024;21:e151-e252) ed EAPC/EHRA 2021
+     (Heidbuchel, Eur J Prev Cardiol 2021;28:1539-1551). Una riga accanto all'esito solo dove dicono
+     altro; l'esito resta quello delle due ESC. Testo riformulato, mai quello delle fonti.
+       (1) agonista, preeccitazione intermittente (non la persa sotto sforzo): EAPC p. 1547; HRS p. e224
+       (2) agonista non ancora stratificato: HRS p. e221
+       (3) alto rischio (sede settale compresa) e ablazione non voluta: EAPC p. 1547
+       (4) TSV senza preeccitazione, senza ablazione riuscita, ESC 2020 «tutti gli sport»: agonista
+           con episodi frequenti o mal tollerati, ricreativo leggero mal tollerato: EAPC p. 1545
+       (5) ricreativo, preeccitazione persa di colpo sotto sforzo: EAPC p. 1546
+       (7) ablazione della via riuscita: HRS pp. e221, e225; EAPC p. 1546
+       (8) flutter dopo il CTI: EAPC p. 1549
+     Aggiunti con il si' del medico, stesso giorno: la riga (2) anche per il ricreativo non
+     stratificato e per chi aspetta l'ablazione; CTI prima scelta nel flutter non ablato (EAPC
+     p. 1549); agonismo 1 mese dopo l'ablazione di una TSV (EAPC p. 1545). Restano fuori l'alto
+     rischio con ablazione non riuscita o con recidiva: la frase EAPC e' ambigua.
+     Il caso (6), la SPERRI misurata in isoprenalina, sta nel Tool WPW asintomatico: qui non c'e'
+     la SPERRI. */
+  function htmlDopo(s, o19, o20) {
+    var r = [], ty, ago, okAbl, nonAbl, qui;
+    if (s.eta !== "adulto" || !s.ar || !s.sport || s.sport === "nessuno") return "";
+    if (o20.k === null || o20.k === "fuori" || o20.k === "nessuno") return "";
+    ty = tipo(s.ar); ago = s.sport === "ago";
+    okAbl = s.abl === "ok" && s.recid === "no";
+    nonAbl = s.abl === "no" || s.abl === "ko" || (s.abl === "ok" && s.recid === "si");
+    // Ricontrollo del 29/11/2026: solo l'intermittente. Chi perde la preeccitazione sotto sforzo l'ha di
+    // solito persistente a riposo, e per la persistente l'EAPC vuole il SEF come la ESC (p. 1547).
+    if (ty === "asint" && ago && !okAbl && s.strat === "interm")
+      r.push("EAPC/EHRA 2021, consenso: con preeccitazione intermittente sia a riposo sia sotto sforzo l'idoneità si può dare senza SEF (p. 1547). HRS 2024, consenso: dai 18 anni, con preeccitazione intermittente, il SEF è solo da poter considerare, 2b B-NR (p. e224).");
+    // (2) e, approvato il 29/11/2026, anche il ricreativo non stratificato e chi aspetta l'ablazione
+    // (alto rischio, o sede settale per la ESC 2020): solo la preeccitazione asintomatica, mai la WPW
+    // e, terza approvazione, l'agonista con preeccitazione intermittente o persa sotto sforzo («prima il SEF»)
+    if (ty === "asint" && !okAbl && (s.strat === "nd" || (ago && (s.strat === "interm" || s.strat === "perso")) || (s.abl === "da" && (s.strat === "alto" || (s.strat === "basso" && (s.sede === "ant" || s.sede === "set"))))))
+      r.push("HRS 2024, consenso: nell'atleta senza sintomi lo sport continua durante la valutazione e in attesa del trattamento, 1 C-LD (p. e221).");
+    // (3), ricontrollo del 29/11/2026: la riga parla dei reperti della Tab. 2 dell'EAPC (p. 1546). La sede
+    // settale lo e' di sicuro; «alto rischio» della ESC 2019 no (una SPERRI 221-250 in isoprenalina non
+    // conta), e allora la riga e' condizionale e dice quali sono.
+    var settaleS = s.sede === "ant" || s.sede === "set", dopoStretta = s.loc === "si" ?
+      "più stretta della ESC 2020, che discute caso per caso gli sport in cui perdere coscienza non è fatale." :
+      "più stretta del caso per caso della ESC 2020.";
+    if (ty === "asint" && o20.rifiuto && s.abl === "no")
+      r.push(settaleS ?
+        "EAPC/EHRA 2021, consenso: la sede settale è un reperto della sua Tab. 2, e con un reperto della Tab. 2 al SEF lo sport si nega finché la via non è ablata, anche a chi rifiuta l'ablazione (pp. 1546–1547): " + dopoStretta :
+        "EAPC/EHRA 2021, consenso: se al SEF c'è un reperto della sua Tab. 2 (AVRT o FA inducibili, vie multiple, sede settale, SPERRI ≤ 250 ms a riposo o ≤ 220 ms in isoproterenolo, refrattario ≤ 250 ms a riposo), lo sport si nega finché la via non è ablata, anche a chi rifiuta l'ablazione (pp. 1546–1547): " + dopoStretta);
+    // R10 (a), approvata il 29/11/2026: via settale con SEF a basso rischio, non ancora ablata
+    // N4 (29/11/2026): la HRS non conta la sede settale fra i reperti di alto rischio (p. e224, nota delle righe)
+    if (ty === "asint" && s.strat === "basso" && settaleS && s.abl === "da")
+      r.push("EAPC/EHRA 2021, consenso: la sede settale è un reperto della sua Tab. 2, e con un reperto della Tab. 2 al SEF lo sport si nega finché la via non è ablata (pp. 1546–1547). Per la ESC 2019 qui il SEF è a basso rischio; la ESC 2020 " + (s.sede === "ant" ? "discute caso per caso." : "chiede prima l'ablazione.") + " La HRS 2024 non conta la sede settale fra i reperti di alto rischio (p. e224).");
+    // N3, approvata il 29/11/2026: alto rischio al SEF, via anterosettale, non ancora ablata
+    if (ty === "asint" && s.strat === "alto" && s.sede === "ant" && s.abl === "da")
+      r.push("EAPC/EHRA 2021, consenso: la sede settale è un reperto della sua Tab. 2, e con un reperto della Tab. 2 al SEF lo sport si nega finché la via non è ablata (pp. 1546–1547); la ESC 2020 discute caso per caso.");
+    if (ty === "psvt" && nonAbl && o20.k === "k0") {
+      if (ago && (s.epi === "freq" || s.toll === "no")) {
+        qui = [];
+        if (s.epi === "freq") qui.push("episodi frequenti");
+        if (s.toll === "no") qui.push("aritmia mal tollerata");
+        r.push("EAPC/EHRA 2021, consenso: senza ablazione l'agonismo è ammesso se gli episodi sono sporadici e senza conseguenze emodinamiche, con un controllo ogni anno (riquadro, p. 1545); il testo accanto, come la ESC 2020, lega le condizioni con «oppure». Qui: " + qui.join(", ") + ".");
+      }
+      if (s.sport === "bassa" && s.toll === "no")
+        r.push("EAPC/EHRA 2021, consenso: nello sport ricreativo di intensità bassa o moderata, senza ablazione, è ammesso chi durante la tachicardia è quasi senza sintomi (p. 1545). Qui l'aritmia è mal tollerata.");
+    }
+    if (o20.perso)
+      r.push("EAPC/EHRA 2021, consenso: la perdita brusca della preeccitazione sotto sforzo indica un periodo refrattario lungo, cioè una via a basso rischio, e lo sport continua senza ablazione, fermandosi se tornano le palpitazioni (p. 1546).");
+    if ((ty === "wpw" || ty === "asint") && o20.tempi)
+      r.push("HRS 2024, consenso: dopo l'ablazione della via di solito si aspettano 1–2 settimane, il tempo che guariscano gli accessi, senza dati né classe (p. e225); controlli per almeno 1 anno, 1 C-LD (p. e221). EAPC/EHRA 2021, consenso: ECG a 1 settimana, 1 mese, 6 mesi e 1 anno (p. 1546).");
+    if (ty === "flutter" && okAbl)
+      r.push("EAPC/EHRA 2021, consenso: dopo l'ablazione del CTI, senza cardiopatia, sport non agonistico dopo 1 settimana e agonismo dopo 1 mese senza sintomi, salvo un grave compromesso emodinamico sotto sforzo prima dell'ablazione (p. 1549).");
+    // approvati il 29/11/2026: CTI prima scelta (EAPC p. 1549) e agonismo 1 mese dopo l'ablazione di una TSV (EAPC p. 1545)
+    if (ty === "flutter" && !okAbl)
+      r.push("EAPC/EHRA 2021, consenso: nel flutter istmo-dipendente l'ablazione del CTI è la prima scelta, negli agonisti come nei ricreativi (p. 1549); la ESC 2020 la dà da considerare, IIa C, a chi vuole un esercizio intenso. Anche la HRS 2024, consenso, nel testo e senza classe, dà il CTI come prima scelta nel flutter tipico senza FA (p. e219).");
+    if (ty === "psvt" && okAbl && o20.tempiPre && ago && (s.tempo === "w1" || s.tempo === "m1"))
+      r.push("EAPC/EHRA 2021, consenso: dopo l'ablazione di AVNRT, AVRT su via nascosta o AT, allenamento dopo 1 settimana e agonismo dopo 1 mese, nella maggior parte dei casi; senza recidive a 1 mese, nessun altro controllo (p. 1545).");
+    var h = "", i;
+    for (i = 0; i < r.length; i++) h += nota("info dopo", "<b>Dopo il 2019</b> (l'esito resta quello delle ESC) · " + r[i]);
+    return h;
+  }
+
   function htmlG(s, o) {
     var h = "<h3>La guida — ESC 2019, Tab. 14, p. 701</h3>", i;
     if (o.k === null && !o.riga) return h + '<div class="esito">' + chip("kx", "—") + '<span class="muted">' + o.perche + "</span></div>" + normeIt();
@@ -891,6 +970,7 @@ html.js.motore-ko #nomotore{display:block}
     var o19 = sport19(s), o20 = sport20(s), og = guida(s);
     el("outS19").innerHTML = htmlS19(s, o19);
     el("outS20").innerHTML = htmlS20(s, o20);
+    el("outDopo").innerHTML = htmlDopo(s, o19, o20);
     el("outG").innerHTML = htmlG(s, og);
     el("outPrima").innerHTML = htmlPrima(s);
     el("outInc").innerHTML = htmlInc(s, o19, o20, og);
